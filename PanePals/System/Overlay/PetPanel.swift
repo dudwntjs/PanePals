@@ -3,7 +3,11 @@ import SwiftUI
 
 @MainActor
 final class PetPanel: NSPanel {
+    private let hostingView: NSHostingView<PetOverlayView>
+
     init(contentSize: NSSize) {
+        hostingView = NSHostingView(rootView: PetOverlayView(direction: .left))
+
         super.init(
             contentRect: NSRect(origin: .zero, size: contentSize),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -17,8 +21,11 @@ final class PetPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
+    func updateFacingDirection(_ direction: PetFacingDirection) {
+        hostingView.rootView = PetOverlayView(direction: direction)
+    }
+
     private func configurePanel(contentSize: NSSize) {
-        let hostingView = NSHostingView(rootView: PetOverlayView())
         hostingView.frame = NSRect(origin: .zero, size: contentSize)
 
         contentView = hostingView
