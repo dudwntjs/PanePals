@@ -39,6 +39,7 @@ private extension ContentView {
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
+            .ignoresSafeArea()
 
             VStack(alignment: .center, spacing: 14) {
                 GeckoPlaceholder()
