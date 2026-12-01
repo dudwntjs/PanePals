@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -18,6 +19,11 @@ struct ContentView: View {
         }
         .frame(minWidth: 480, minHeight: 320)
         .task {
+            appState.refreshAccessibilityPermission()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+
             appState.refreshAccessibilityPermission()
         }
     }
