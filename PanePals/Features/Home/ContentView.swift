@@ -42,7 +42,7 @@ private extension ContentView {
             .ignoresSafeArea()
 
             VStack(alignment: .center, spacing: 14) {
-                GeckoPlaceholder()
+                GeckoNeutralView()
                     .frame(width: 150, height: 130)
 
                 Text("PanePals")
@@ -57,44 +57,6 @@ private extension ContentView {
             }
             .padding(48)
         }
-    }
-}
-
-private struct GeckoPlaceholder: View {
-    private let mint = Color(red: 0.65, green: 0.90, blue: 0.72)
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(mint)
-                .frame(width: 112, height: 88)
-
-            HStack(spacing: 24) {
-                eye
-                eye
-            }
-            .offset(y: -6)
-
-            Circle()
-                .trim(from: 0.05, to: 0.78)
-                .stroke(mint, style: StrokeStyle(lineWidth: 18, lineCap: .round))
-                .frame(width: 62, height: 62)
-                .rotationEffect(.degrees(-30))
-                .offset(x: 62, y: -43)
-        }
-        .accessibilityLabel("PanePals gecko")
-    }
-
-    private var eye: some View {
-        Circle()
-            .fill(.black.opacity(0.82))
-            .frame(width: 19, height: 19)
-            .overlay(alignment: .topLeading) {
-                Circle()
-                    .fill(.white)
-                    .frame(width: 6, height: 6)
-                    .padding(3)
-            }
     }
 }
 
