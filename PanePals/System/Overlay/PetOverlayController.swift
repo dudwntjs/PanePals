@@ -41,6 +41,9 @@ final class PetOverlayController: PetOverlayControlling {
 
 private extension PetOverlayController {
     func show(attachedTo window: WindowSnapshot) {
+        let identity = WindowIdentity(window: window)
+        let shouldAnimate = panel.isVisible && identity == lastWindowIdentity
+
         updateFacingDirection(for: window)
 
         guard let origin = overlayOrigin(for: window.frame) else {
@@ -48,7 +51,7 @@ private extension PetOverlayController {
             return
         }
 
-        panel.setFrameOrigin(origin)
+        panel.move(to: origin, animated: shouldAnimate)
         panel.orderFrontRegardless()
     }
 

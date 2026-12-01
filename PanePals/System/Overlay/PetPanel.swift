@@ -1,4 +1,5 @@
 import AppKit
+import QuartzCore
 import SwiftUI
 
 @MainActor
@@ -23,6 +24,19 @@ final class PetPanel: NSPanel {
 
     func updateFacingDirection(_ direction: PetFacingDirection) {
         hostingView.rootView = PetOverlayView(direction: direction)
+    }
+
+    func move(to origin: NSPoint, animated: Bool) {
+        guard animated else {
+            setFrameOrigin(origin)
+            return
+        }
+
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.08
+            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            animator().setFrameOrigin(origin)
+        }
     }
 
     private func configurePanel(contentSize: NSSize) {
