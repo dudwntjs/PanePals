@@ -33,6 +33,7 @@ final class PetOverlayController: PetOverlayControlling {
     }
 
     func hide() {
+        panel.stopMoving()
         panel.orderOut(nil)
     }
 }
