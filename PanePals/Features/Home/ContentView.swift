@@ -1,7 +1,38 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
+        Group {
+            switch appState.permissionState {
+            case .authorized:
+                homeContent
+
+            case .unknown, .denied:
+                AccessibilityPermissionView(
+                    permissionState: appState.permissionState,
+                    requestPermission: appState.requestAccessibilityPermission
+                )
+            }
+        }
+        .frame(minWidth: 480, minHeight: 320)
+        .task {
+            appState.refreshAccessibilityPermission()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+
+            appState.refreshAccessibilityPermission()
+        }
+    }
+}
+
+// MARK: - Subviews
+
+private extension ContentView {
+    var homeContent: some View {
         ZStack {
             LinearGradient(
                 colors: [Color(red: 0.90, green: 0.97, blue: 0.92), .white],
@@ -21,7 +52,6 @@ struct ContentView: View {
             }
             .padding(48)
         }
-        .frame(minWidth: 480, minHeight: 320)
     }
 }
 
