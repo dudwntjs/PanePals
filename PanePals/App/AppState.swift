@@ -3,20 +3,30 @@ import Observation
 @MainActor
 @Observable
 final class AppState {
-    var isPetEnabled = true
+    var isPetEnabled = true {
+        didSet {
+            petOverlayController.update(
+                for: activeWindowState,
+                isEnabled: isPetEnabled
+            )
+        }
+    }
     var permissionState: PermissionState = .unknown
     var activeWindowState: ActiveWindowState = .idle
 
     private let accessibilityPermissionService: AccessibilityPermissionChecking
     private let activeWindowTracker: ActiveWindowTracking
+    private let petOverlayController: PetOverlayControlling
     private var isWindowTrackingStarted = false
 
     init(
         accessibilityPermissionService: AccessibilityPermissionChecking = AccessibilityPermissionService(),
-        activeWindowTracker: ActiveWindowTracking? = nil
+        activeWindowTracker: ActiveWindowTracking? = nil,
+        petOverlayController: PetOverlayControlling? = nil
     ) {
         self.accessibilityPermissionService = accessibilityPermissionService
         self.activeWindowTracker = activeWindowTracker ?? ActiveWindowTracker()
+        self.petOverlayController = petOverlayController ?? PetOverlayController()
     }
 
     func refreshAccessibilityPermission() {
@@ -32,6 +42,7 @@ final class AppState {
     private func updateWindowTracking() {
         guard permissionState == .authorized else {
             activeWindowTracker.stop()
+            petOverlayController.hide()
             activeWindowState = .permissionRequired
             isWindowTrackingStarted = false
             return
@@ -41,7 +52,10 @@ final class AppState {
 
         isWindowTrackingStarted = true
         activeWindowTracker.start { [weak self] state in
-            self?.activeWindowState = state
+            guard let self else { return }
+
+            activeWindowState = state
+            petOverlayController.update(for: state, isEnabled: isPetEnabled)
         }
     }
 }
