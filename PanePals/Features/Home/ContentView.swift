@@ -40,7 +40,7 @@ private extension ContentView {
                 endPoint: .bottomTrailing
             )
 
-            VStack(spacing: 14) {
+            VStack(alignment: .center, spacing: 14) {
                 GeckoPlaceholder()
                     .frame(width: 150, height: 130)
 
@@ -49,6 +49,10 @@ private extension ContentView {
 
                 Text("A tiny friend for your windows")
                     .foregroundStyle(.secondary)
+
+                ActiveWindowInfoView(state: appState.activeWindowState)
+                    .frame(width: 360)
+                    .padding(.top, 12)
             }
             .padding(48)
         }
