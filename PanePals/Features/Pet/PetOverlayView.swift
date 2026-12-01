@@ -1,9 +1,11 @@
 import SwiftUI
 
 struct PetOverlayView: View {
+    let direction: PetFacingDirection
+
     var body: some View {
-        GeckoNeutralView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityHidden(true)
+        GeckoNeutralView(direction: direction)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityHidden(true)
     }
 }
