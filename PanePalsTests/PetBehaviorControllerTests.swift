@@ -31,12 +31,12 @@ final class PetBehaviorControllerTests: XCTestCase {
         controller.update(for: .active(firstWindow), isEnabled: true)
         XCTAssertEqual(overlay.lastState, .startled)
 
-        time = 3.25
+        time = 3.71
         controller.processTime()
         XCTAssertEqual(overlay.lastState, .running)
         XCTAssertEqual(overlay.lastMovement, .fast)
 
-        time = 3.85
+        time = 4.61
         controller.processTime()
         XCTAssertEqual(overlay.lastState, .hiding)
 

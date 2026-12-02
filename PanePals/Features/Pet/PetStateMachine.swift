@@ -6,9 +6,9 @@ struct PetStateDurations: Equatable {
     let hiding: TimeInterval
 
     static let standard = PetStateDurations(
-        startled: 0.25,
-        running: 0.6,
-        hiding: 1.5
+        startled: 0.7,
+        running: 0.9,
+        hiding: 2.5
     )
 }
 

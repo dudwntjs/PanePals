@@ -12,7 +12,7 @@ struct GeckoNeutralView: View {
             .resizable()
             .interpolation(.high)
             .scaledToFit()
-            .padding(6)
+            .padding(12)
             .scaleEffect(x: direction.horizontalScale, y: 1)
             .accessibilityLabel("PanePals gecko")
     }

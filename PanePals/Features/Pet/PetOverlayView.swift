@@ -26,21 +26,24 @@ struct PetOverlayView: View {
             ZStack(alignment: .bottomTrailing) {
                 gecko
                     .rotationEffect(.degrees(isAnimating ? 3 : -3))
-                    .offset(y: isAnimating ? -3 : 2)
+                    .offset(x: -10, y: isAnimating ? -3 : 2)
 
                 CleaningMotionView(isAnimating: isAnimating)
+                    .offset(x: -3, y: -5)
             }
 
         case .startled:
-            ZStack(alignment: .topTrailing) {
+            ZStack {
                 gecko
-                    .scaleEffect(isAnimating ? 0.9 : 1.12)
-                    .offset(y: isAnimating ? 5 : -7)
+                    .padding(8)
+                    .scaleEffect(isAnimating ? 0.94 : 1.08)
+                    .offset(y: isAnimating ? 4 : -4)
 
-                Circle()
-                    .fill(.red.opacity(0.75))
-                    .frame(width: 10, height: 10)
-                    .scaleEffect(isAnimating ? 0.6 : 1.25)
+                Capsule()
+                    .fill(Color(red: 0.96, green: 0.35, blue: 0.34))
+                    .frame(width: 11, height: 15)
+                    .offset(y: 15)
+                    .scaleEffect(isAnimating ? 0.85 : 1.15)
             }
 
         case .running:
@@ -94,24 +97,28 @@ private struct CleaningMotionView: View {
 
     var body: some View {
         ZStack {
+            RoundedRectangle(cornerRadius: 18)
+                .fill(Color.cyan.opacity(0.12))
+                .frame(width: 50, height: 66)
+
             CleaningPawView()
                 .offset(
-                    x: isAnimating ? -5 : 5,
-                    y: isAnimating ? -19 : 9
+                    x: isAnimating ? -6 : 6,
+                    y: isAnimating ? -20 : 11
                 )
                 .rotationEffect(.degrees(isAnimating ? -12 : 9))
 
             ForEach(0..<3, id: \.self) { index in
                 Circle()
-                    .stroke(.white.opacity(0.75), lineWidth: 2)
-                    .frame(width: CGFloat(12 + index * 8))
+                    .stroke(Color.cyan.opacity(0.75), lineWidth: 2.5)
+                    .frame(width: CGFloat(15 + index * 9))
                     .offset(
                         x: isAnimating ? -4 : 4,
                         y: CGFloat(-index * 7)
                     )
             }
         }
-        .frame(width: 42, height: 56)
+        .frame(width: 54, height: 72)
         .padding(.trailing, 4)
         .padding(.bottom, 4)
     }
@@ -125,6 +132,10 @@ private struct CleaningPawView: View {
             Capsule()
                 .fill(geckoGreen)
                 .frame(width: 13, height: 25)
+                .overlay {
+                    Capsule()
+                        .stroke(Color.green.opacity(0.35), lineWidth: 1)
+                }
 
             HStack(spacing: 1) {
                 ForEach(0..<3, id: \.self) { _ in
@@ -143,6 +154,11 @@ private struct HiddenGeckoView: View {
 
     var body: some View {
         ZStack {
+            Ellipse()
+                .fill(Color(red: 0.61, green: 0.88, blue: 0.69))
+                .frame(width: 72, height: 66)
+                .offset(x: isPeeking ? 57 : 118, y: 2)
+
             Circle()
                 .trim(from: 0.1, to: 0.78)
                 .stroke(
@@ -150,14 +166,15 @@ private struct HiddenGeckoView: View {
                     style: StrokeStyle(lineWidth: 12, lineCap: .round)
                 )
                 .frame(width: 48, height: 48)
-                .offset(x: isPeeking ? 10 : 44, y: 15)
+                .offset(x: isPeeking ? 31 : 102, y: 27)
 
             HStack(spacing: 9) {
                 eye
                 eye
             }
-            .offset(x: isPeeking ? -22 : 28, y: -12)
+            .offset(x: isPeeking ? 38 : 104, y: -10)
         }
+        .clipped()
     }
 
     private var eye: some View {

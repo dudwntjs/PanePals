@@ -2,7 +2,7 @@ import AppKit
 
 @MainActor
 final class PetOverlayController: PetOverlayControlling {
-    private let panelSize = NSSize(width: 96, height: 80)
+    private let panelSize = NSSize(width: 132, height: 112)
     private let edgeInset: CGFloat = 12
     private lazy var panel = PetPanel(contentSize: panelSize)
     private var lastWindowIdentity: WindowIdentity?
@@ -85,7 +85,7 @@ private extension PetOverlayController {
             xPosition = targetFrame.maxX - panelSize.width / 2
 
         case .hiding:
-            xPosition = targetFrame.maxX - panelSize.width / 4
+            xPosition = targetFrame.maxX - panelSize.width
 
         case .idle:
             xPosition = targetFrame.maxX - panelSize.width - edgeInset
