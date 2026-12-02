@@ -7,7 +7,9 @@ final class PetOverlayController: PetOverlayControlling {
     private lazy var panel = PetPanel(contentSize: panelSize)
     private var lastWindowIdentity: WindowIdentity?
     private var lastWindowMidX: CGFloat?
+    private var lastPresentedState: PetState?
     private var facingDirection: PetFacingDirection = .left
+    private var escapeEdge: HorizontalEdge = .right
 
     func show(
         attachedTo window: WindowSnapshot,
@@ -20,6 +22,7 @@ final class PetOverlayController: PetOverlayControlling {
     func hide() {
         panel.stopMoving()
         panel.orderOut(nil)
+        lastPresentedState = nil
     }
 }
 
@@ -31,7 +34,21 @@ private extension PetOverlayController {
         state: PetState,
         movement: PetMovementStyle
     ) {
+        let identity = WindowIdentity(window: window)
+        let shouldBeginCrawling = state == .crawling
+            && (lastPresentedState != .crawling || identity != lastWindowIdentity)
+
         updateFacingDirection(for: window)
+
+        if state == .startled {
+            escapeEdge = closestEdge(of: window.frame)
+        }
+
+        if shouldBeginCrawling {
+            beginCrawling(along: window.frame)
+            lastPresentedState = state
+            return
+        }
 
         guard let origin = overlayOrigin(for: window.frame, state: state) else {
             hide()
@@ -39,7 +56,9 @@ private extension PetOverlayController {
         }
 
         let presentationDirection: PetFacingDirection = switch state {
-        case .running, .hiding: .left
+        case .running, .hiding:
+            escapeEdge == .right ? .left : .right
+
         case .idle, .crawling, .startled: facingDirection
         }
 
@@ -53,6 +72,7 @@ private extension PetOverlayController {
             smoothingFactor: panel.isVisible ? movement.smoothingFactor : 1
         )
         panel.orderFrontRegardless()
+        lastPresentedState = state
     }
 
     func updateFacingDirection(for window: WindowSnapshot) {
@@ -86,15 +106,21 @@ private extension PetOverlayController {
         let xPosition: CGFloat
 
         switch state {
-        case .crawling,
-             .startled:
-            xPosition = targetFrame.midX - panelSize.width / 2
+        case .crawling:
+            xPosition = targetFrame.minX + edgeInset
+
+        case .startled:
+            return panel.frame.origin
 
         case .running:
-            xPosition = targetFrame.maxX - panelSize.width / 2
+            xPosition = escapeEdge == .left
+                ? targetFrame.minX - panelSize.width / 2
+                : targetFrame.maxX - panelSize.width / 2
 
         case .hiding:
-            xPosition = targetFrame.maxX - panelSize.width
+            xPosition = escapeEdge == .left
+                ? targetFrame.minX
+                : targetFrame.maxX - panelSize.width
 
         case .idle:
             xPosition = targetFrame.maxX - panelSize.width - edgeInset
@@ -110,6 +136,40 @@ private extension PetOverlayController {
             y: primaryScreen.frame.maxY - overlayTopLeft.y - panelSize.height
         )
     }
+
+    func beginCrawling(along targetFrame: CGRect) {
+        guard let startOrigin = overlayOrigin(for: targetFrame, state: .idle),
+              let endOrigin = overlayOrigin(for: targetFrame, state: .crawling) else {
+            hide()
+            return
+        }
+
+        panel.updatePresentation(
+            state: .crawling,
+            direction: .right,
+            isMoving: true
+        )
+        panel.move(to: startOrigin, smoothingFactor: 1)
+        panel.orderFrontRegardless()
+
+        let panel = panel
+
+        DispatchQueue.main.async { [weak panel] in
+            panel?.move(
+                to: endOrigin,
+                smoothingFactor: PetMovementStyle.crawling.smoothingFactor
+            )
+        }
+    }
+
+    func closestEdge(of targetFrame: CGRect) -> HorizontalEdge {
+        panel.frame.midX <= targetFrame.midX ? .left : .right
+    }
+}
+
+private enum HorizontalEdge {
+    case left
+    case right
 }
 
 private struct WindowIdentity: Equatable {

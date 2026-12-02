@@ -169,7 +169,7 @@ private extension PetBehaviorController {
     func movementStyle(for state: PetState) -> PetMovementStyle {
         switch state {
         case .crawling:
-            return .gentle
+            return .crawling
 
         case .startled:
             return .immediate
