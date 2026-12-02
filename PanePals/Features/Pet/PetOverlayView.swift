@@ -94,6 +94,13 @@ private struct CleaningMotionView: View {
 
     var body: some View {
         ZStack {
+            CleaningPawView()
+                .offset(
+                    x: isAnimating ? -5 : 5,
+                    y: isAnimating ? -19 : 9
+                )
+                .rotationEffect(.degrees(isAnimating ? -12 : 9))
+
             ForEach(0..<3, id: \.self) { index in
                 Circle()
                     .stroke(.white.opacity(0.75), lineWidth: 2)
@@ -107,6 +114,27 @@ private struct CleaningMotionView: View {
         .frame(width: 42, height: 56)
         .padding(.trailing, 4)
         .padding(.bottom, 4)
+    }
+}
+
+private struct CleaningPawView: View {
+    private let geckoGreen = Color(red: 0.61, green: 0.88, blue: 0.69)
+
+    var body: some View {
+        VStack(spacing: -2) {
+            Capsule()
+                .fill(geckoGreen)
+                .frame(width: 13, height: 25)
+
+            HStack(spacing: 1) {
+                ForEach(0..<3, id: \.self) { _ in
+                    Circle()
+                        .fill(geckoGreen)
+                        .frame(width: 6, height: 6)
+                }
+            }
+        }
+        .shadow(color: .black.opacity(0.08), radius: 1, y: 1)
     }
 }
 
