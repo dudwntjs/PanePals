@@ -1,14 +1,14 @@
 enum PetState: Equatable {
     case idle
-    case cleaning
+    case crawling
     case startled
     case running
     case hiding
 }
 
 enum PetEvent: Equatable {
-    case startCleaning
-    case stopCleaning
+    case startCrawling
+    case stopCrawling
     case startled
     case reset
 }

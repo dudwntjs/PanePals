@@ -62,7 +62,7 @@ final class PetBehaviorController {
     func processTime() {
         let now = currentTime()
 
-        startCleaningIfNeeded(at: now)
+        startCrawlingIfNeeded(at: now)
 
         let previousState = stateMachine.state
         stateMachine.advance(to: now)
@@ -94,7 +94,7 @@ private extension PetBehaviorController {
 
         if let targetWindow,
            targetWindow.identity == window.identity,
-           stateMachine.state == .cleaning {
+           stateMachine.state == .crawling {
             activeWindow = window
             candidateWindow = nil
             candidateSince = nil
@@ -142,7 +142,7 @@ private extension PetBehaviorController {
         updateTimer = nil
     }
 
-    func startCleaningIfNeeded(at time: TimeInterval) {
+    func startCrawlingIfNeeded(at time: TimeInterval) {
         guard stateMachine.state == .idle,
               let candidateWindow,
               let candidateSince,
@@ -152,7 +152,7 @@ private extension PetBehaviorController {
         targetWindow = candidateWindow
         self.candidateWindow = nil
         self.candidateSince = nil
-        stateMachine.handle(.startCleaning, at: time)
+        stateMachine.handle(.startCrawling, at: time)
         renderCurrentState()
     }
 
@@ -168,7 +168,7 @@ private extension PetBehaviorController {
 
     func movementStyle(for state: PetState) -> PetMovementStyle {
         switch state {
-        case .cleaning:
+        case .crawling:
             return .gentle
 
         case .startled:

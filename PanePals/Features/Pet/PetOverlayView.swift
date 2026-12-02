@@ -32,8 +32,8 @@ private extension PetOverlayView {
         case .idle:
             return isMoving ? "GeckoCrawling" : "GeckoIdle"
 
-        case .cleaning:
-            return "GeckoCleaning"
+        case .crawling:
+            return "GeckoCrawling"
 
         case .startled:
             return "GeckoStartled"
@@ -55,7 +55,7 @@ private extension PetOverlayView {
             return isAnimating ? 1.03 : 0.98
 
         case .idle,
-             .cleaning,
+             .crawling,
              .hiding:
             return 1
         }
@@ -64,7 +64,7 @@ private extension PetOverlayView {
     var animationOffset: CGFloat {
         switch state {
         case .idle where isMoving,
-             .cleaning,
+             .crawling,
              .running:
             return isAnimating ? -2 : 2
 
@@ -82,7 +82,7 @@ private extension PetOverlayView {
                 isAnimating = true
             }
 
-        case .cleaning:
+        case .crawling:
             withAnimation(.easeInOut(duration: 0.45).repeatForever()) {
                 isAnimating = true
             }

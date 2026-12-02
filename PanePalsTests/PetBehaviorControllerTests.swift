@@ -4,7 +4,7 @@ import XCTest
 
 @MainActor
 final class PetBehaviorControllerTests: XCTestCase {
-    func testInactiveWindowStartsCleaningAndStartlesWhenSelectedAgain() {
+    func testInactiveWindowStartsCrawlingAndStartlesWhenSelectedAgain() {
         var time: TimeInterval = 0
         let overlay = PetOverlaySpy()
         let controller = PetBehaviorController(
@@ -25,7 +25,7 @@ final class PetBehaviorControllerTests: XCTestCase {
         time = 3
         controller.processTime()
         XCTAssertEqual(overlay.lastWindow?.windowID, firstWindow.windowID)
-        XCTAssertEqual(overlay.lastState, .cleaning)
+        XCTAssertEqual(overlay.lastState, .crawling)
         XCTAssertEqual(overlay.lastMovement, .gentle)
 
         controller.update(for: .active(firstWindow), isEnabled: true)
@@ -43,7 +43,7 @@ final class PetBehaviorControllerTests: XCTestCase {
         controller.reset()
     }
 
-    func testRepeatedUpdatesForSameWindowDoNotCreateCleaningCandidate() {
+    func testRepeatedUpdatesForSameWindowDoNotCreateCrawlingCandidate() {
         var time: TimeInterval = 0
         let overlay = PetOverlaySpy()
         let controller = PetBehaviorController(
@@ -58,7 +58,7 @@ final class PetBehaviorControllerTests: XCTestCase {
         time = 10
         controller.processTime()
 
-        XCTAssertFalse(overlay.states.contains(.cleaning))
+        XCTAssertFalse(overlay.states.contains(.crawling))
         controller.reset()
     }
 

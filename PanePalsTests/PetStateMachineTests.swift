@@ -8,13 +8,13 @@ final class PetStateMachineTests: XCTestCase {
         hiding: 3
     )
 
-    func testCleaningStartsAndStopsOnlyFromAllowedStates() {
+    func testCrawlingStartsAndStopsOnlyFromAllowedStates() {
         var machine = PetStateMachine(durations: durations)
 
-        XCTAssertEqual(machine.handle(.startCleaning, at: 0), .cleaning)
-        XCTAssertEqual(machine.handle(.startCleaning, at: 0.5), .cleaning)
-        XCTAssertEqual(machine.handle(.stopCleaning, at: 1), .idle)
-        XCTAssertEqual(machine.handle(.stopCleaning, at: 1.5), .idle)
+        XCTAssertEqual(machine.handle(.startCrawling, at: 0), .crawling)
+        XCTAssertEqual(machine.handle(.startCrawling, at: 0.5), .crawling)
+        XCTAssertEqual(machine.handle(.stopCrawling, at: 1), .idle)
+        XCTAssertEqual(machine.handle(.stopCrawling, at: 1.5), .idle)
     }
 
     func testStartledSequenceAdvancesUsingProvidedTime() {

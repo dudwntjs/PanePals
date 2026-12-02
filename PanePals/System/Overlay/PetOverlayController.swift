@@ -40,7 +40,7 @@ private extension PetOverlayController {
 
         let presentationDirection: PetFacingDirection = switch state {
         case .running, .hiding: .left
-        case .idle, .cleaning, .startled: facingDirection
+        case .idle, .crawling, .startled: facingDirection
         }
 
         panel.updatePresentation(
@@ -86,7 +86,7 @@ private extension PetOverlayController {
         let xPosition: CGFloat
 
         switch state {
-        case .cleaning,
+        case .crawling,
              .startled:
             xPosition = targetFrame.midX - panelSize.width / 2
 

@@ -63,14 +63,14 @@ private extension PetStateMachine {
 
     func nextState(for event: PetEvent) -> PetState? {
         switch (state, event) {
-        case (.idle, .startCleaning):
-            return .cleaning
+        case (.idle, .startCrawling):
+            return .crawling
 
-        case (.cleaning, .stopCleaning):
+        case (.crawling, .stopCrawling):
             return .idle
 
         case (.idle, .startled),
-             (.cleaning, .startled):
+             (.crawling, .startled):
             return .startled
 
         case (_, .reset):
@@ -117,7 +117,7 @@ private extension PetStateMachine {
             )
 
         case .idle,
-             .cleaning:
+             .crawling:
             return nil
         }
     }
