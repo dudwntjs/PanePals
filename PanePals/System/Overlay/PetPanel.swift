@@ -3,14 +3,16 @@ import SwiftUI
 
 @MainActor
 final class PetPanel: NSPanel {
-    private let smoothingFactor: CGFloat = 0.35
     private let snapDistance: CGFloat = 0.5
     private let hostingView: NSHostingView<PetOverlayView>
     private var movementTimer: Timer?
+    private var smoothingFactor: CGFloat = 0.35
     private var targetOrigin: NSPoint?
 
     init(contentSize: NSSize) {
-        hostingView = NSHostingView(rootView: PetOverlayView(direction: .left))
+        hostingView = NSHostingView(
+            rootView: PetOverlayView(state: .idle, direction: .left)
+        )
 
         super.init(
             contentRect: NSRect(origin: .zero, size: contentSize),
@@ -25,17 +27,18 @@ final class PetPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
-    func updateFacingDirection(_ direction: PetFacingDirection) {
-        hostingView.rootView = PetOverlayView(direction: direction)
+    func updatePresentation(state: PetState, direction: PetFacingDirection) {
+        hostingView.rootView = PetOverlayView(state: state, direction: direction)
     }
 
-    func move(to origin: NSPoint, animated: Bool) {
-        guard animated else {
+    func move(to origin: NSPoint, smoothingFactor: CGFloat) {
+        guard smoothingFactor < 1 else {
             stopMoving()
             setFrameOrigin(origin)
             return
         }
 
+        self.smoothingFactor = smoothingFactor
         targetOrigin = origin
         startMovementTimerIfNeeded()
     }

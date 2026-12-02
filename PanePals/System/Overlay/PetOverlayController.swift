@@ -9,27 +9,12 @@ final class PetOverlayController: PetOverlayControlling {
     private var lastWindowMidX: CGFloat?
     private var facingDirection: PetFacingDirection = .left
 
-    func update(for state: ActiveWindowState, isEnabled: Bool) {
-        guard isEnabled else {
-            hide()
-            return
-        }
-
-        switch state {
-        case let .active(window):
-            show(attachedTo: window)
-
-        case .minimized:
-            hide()
-
-        case .idle,
-             .permissionRequired,
-             .noActiveApplication,
-             .noFocusedWindow,
-             .closed:
-            resetMovementTracking()
-            hide()
-        }
+    func show(
+        attachedTo window: WindowSnapshot,
+        state: PetState,
+        movement: PetMovementStyle
+    ) {
+        present(window: window, state: state, movement: movement)
     }
 
     func hide() {
@@ -41,18 +26,23 @@ final class PetOverlayController: PetOverlayControlling {
 // MARK: - Positioning
 
 private extension PetOverlayController {
-    func show(attachedTo window: WindowSnapshot) {
-        let identity = WindowIdentity(window: window)
-        let shouldAnimate = panel.isVisible && identity == lastWindowIdentity
-
+    func present(
+        window: WindowSnapshot,
+        state: PetState,
+        movement: PetMovementStyle
+    ) {
         updateFacingDirection(for: window)
 
-        guard let origin = overlayOrigin(for: window.frame) else {
+        guard let origin = overlayOrigin(for: window.frame, state: state) else {
             hide()
             return
         }
 
-        panel.move(to: origin, animated: shouldAnimate)
+        panel.updatePresentation(state: state, direction: facingDirection)
+        panel.move(
+            to: origin,
+            smoothingFactor: panel.isVisible ? movement.smoothingFactor : 1
+        )
         panel.orderFrontRegardless()
     }
 
@@ -61,7 +51,6 @@ private extension PetOverlayController {
 
         guard identity == lastWindowIdentity, let lastWindowMidX else {
             facingDirection = .left
-            panel.updateFacingDirection(facingDirection)
             lastWindowIdentity = identity
             self.lastWindowMidX = window.frame.midX
             return
@@ -71,7 +60,6 @@ private extension PetOverlayController {
 
         if abs(horizontalMovement) >= 2 {
             facingDirection = horizontalMovement < 0 ? .left : .right
-            panel.updateFacingDirection(facingDirection)
         }
 
         self.lastWindowMidX = window.frame.midX
@@ -83,11 +71,28 @@ private extension PetOverlayController {
         facingDirection = .left
     }
 
-    func overlayOrigin(for targetFrame: CGRect) -> NSPoint? {
+    func overlayOrigin(for targetFrame: CGRect, state: PetState) -> NSPoint? {
         guard let primaryScreen = NSScreen.screens.first else { return nil }
 
+        let xPosition: CGFloat
+
+        switch state {
+        case .cleaning,
+             .startled:
+            xPosition = targetFrame.midX - panelSize.width / 2
+
+        case .running:
+            xPosition = targetFrame.maxX - panelSize.width / 2
+
+        case .hiding:
+            xPosition = targetFrame.maxX - panelSize.width / 4
+
+        case .idle:
+            xPosition = targetFrame.maxX - panelSize.width - edgeInset
+        }
+
         let overlayTopLeft = CGPoint(
-            x: targetFrame.maxX - panelSize.width - edgeInset,
+            x: xPosition,
             y: targetFrame.maxY - panelSize.height - edgeInset
         )
 
