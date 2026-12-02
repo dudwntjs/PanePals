@@ -3,7 +3,8 @@ import AppKit
 @MainActor
 final class PetOverlayController: PetOverlayControlling {
     private let panelSize = NSSize(width: 132, height: 112)
-    private let edgeInset: CGFloat = 12
+    private let horizontalEdgeInset: CGFloat = 12
+    private let baselineOverlap: CGFloat = 22
     private lazy var panel = PetPanel(contentSize: panelSize)
     private var lastWindowIdentity: WindowIdentity?
     private var lastWindowMidX: CGFloat?
@@ -107,7 +108,7 @@ private extension PetOverlayController {
 
         switch state {
         case .crawling:
-            xPosition = targetFrame.minX + edgeInset
+            xPosition = targetFrame.minX + horizontalEdgeInset
 
         case .startled:
             return panel.frame.origin
@@ -123,12 +124,12 @@ private extension PetOverlayController {
                 : targetFrame.maxX - panelSize.width
 
         case .idle:
-            xPosition = targetFrame.maxX - panelSize.width - edgeInset
+            xPosition = targetFrame.maxX - panelSize.width - horizontalEdgeInset
         }
 
         let overlayTopLeft = CGPoint(
             x: xPosition,
-            y: targetFrame.maxY - panelSize.height - edgeInset
+            y: targetFrame.maxY - panelSize.height + baselineOverlap
         )
 
         return NSPoint(
