@@ -9,9 +9,7 @@ struct PetOverlayView: View {
     @State private var isVisible = false
 
     var body: some View {
-        Image(assetName)
-            .resizable()
-            .interpolation(.high)
+        sprite
             .scaledToFit()
             .padding(2)
             .scaleEffect(x: direction.horizontalScale, y: 1)
@@ -27,10 +25,21 @@ struct PetOverlayView: View {
 }
 
 private extension PetOverlayView {
+    @ViewBuilder
+    var sprite: some View {
+        if state == .crawling || (state == .idle && isMoving) {
+            CrawlingAnimationView()
+        } else {
+            Image(assetName)
+                .resizable()
+                .interpolation(.high)
+        }
+    }
+
     var assetName: String {
         switch state {
         case .idle:
-            return isMoving ? "GeckoCrawling" : "GeckoIdle"
+            return "GeckoIdle"
 
         case .crawling:
             return "GeckoCrawling"
@@ -109,5 +118,27 @@ private extension PetOverlayView {
         case .idle:
             break
         }
+    }
+}
+
+private struct CrawlingAnimationView: View {
+    private let frameNames = [
+        "GeckoCrawling",
+        "GeckoCrawling2",
+        "GeckoCrawling3",
+        "GeckoCrawling4"
+    ]
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.16)) { context in
+            Image(frameName(at: context.date))
+                .resizable()
+                .interpolation(.high)
+        }
+    }
+
+    private func frameName(at date: Date) -> String {
+        let frame = Int(date.timeIntervalSinceReferenceDate / 0.16)
+        return frameNames[frame % frameNames.count]
     }
 }
