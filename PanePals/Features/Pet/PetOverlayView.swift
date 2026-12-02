@@ -28,7 +28,25 @@ private extension PetOverlayView {
     @ViewBuilder
     var sprite: some View {
         if state == .crawling || (state == .idle && isMoving) {
-            CrawlingAnimationView()
+            SpriteFrameAnimationView(
+                frameNames: [
+                    "GeckoCrawling",
+                    "GeckoCrawling2",
+                    "GeckoCrawling3",
+                    "GeckoCrawling4"
+                ],
+                frameInterval: 0.16
+            )
+        } else if state == .running {
+            SpriteFrameAnimationView(
+                frameNames: [
+                    "GeckoRunning",
+                    "GeckoRunning2",
+                    "GeckoRunning3",
+                    "GeckoRunning4"
+                ],
+                frameInterval: 0.09
+            )
         } else {
             Image(assetName)
                 .resizable()
@@ -60,11 +78,9 @@ private extension PetOverlayView {
         case .startled:
             return isAnimating ? 0.96 : 1.05
 
-        case .running:
-            return isAnimating ? 1.03 : 0.98
-
         case .idle,
              .crawling,
+             .running,
              .hiding:
             return 1
         }
@@ -73,12 +89,12 @@ private extension PetOverlayView {
     var animationOffset: CGFloat {
         switch state {
         case .idle where isMoving,
-             .crawling,
-             .running:
+             .crawling:
             return isAnimating ? -2 : 2
 
         case .idle,
              .startled,
+             .running,
              .hiding:
             return 0
         }
@@ -101,11 +117,6 @@ private extension PetOverlayView {
                 isAnimating = true
             }
 
-        case .running:
-            withAnimation(.linear(duration: 0.12).repeatForever()) {
-                isAnimating = true
-            }
-
         case .hiding:
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(450))
@@ -115,22 +126,19 @@ private extension PetOverlayView {
                 }
             }
 
-        case .idle:
+        case .idle,
+             .running:
             break
         }
     }
 }
 
-private struct CrawlingAnimationView: View {
-    private let frameNames = [
-        "GeckoCrawling",
-        "GeckoCrawling2",
-        "GeckoCrawling3",
-        "GeckoCrawling4"
-    ]
+private struct SpriteFrameAnimationView: View {
+    let frameNames: [String]
+    let frameInterval: TimeInterval
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.16)) { context in
+        TimelineView(.periodic(from: .now, by: frameInterval)) { context in
             Image(frameName(at: context.date))
                 .resizable()
                 .interpolation(.high)
@@ -138,7 +146,7 @@ private struct CrawlingAnimationView: View {
     }
 
     private func frameName(at date: Date) -> String {
-        let frame = Int(date.timeIntervalSinceReferenceDate / 0.16)
+        let frame = Int(date.timeIntervalSinceReferenceDate / frameInterval)
         return frameNames[frame % frameNames.count]
     }
 }
