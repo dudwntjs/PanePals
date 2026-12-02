@@ -11,7 +11,11 @@ final class PetPanel: NSPanel {
 
     init(contentSize: NSSize) {
         hostingView = NSHostingView(
-            rootView: PetOverlayView(state: .idle, direction: .left)
+            rootView: PetOverlayView(
+                state: .idle,
+                direction: .left,
+                isMoving: false
+            )
         )
 
         super.init(
@@ -27,8 +31,16 @@ final class PetPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
-    func updatePresentation(state: PetState, direction: PetFacingDirection) {
-        hostingView.rootView = PetOverlayView(state: state, direction: direction)
+    func updatePresentation(
+        state: PetState,
+        direction: PetFacingDirection,
+        isMoving: Bool
+    ) {
+        hostingView.rootView = PetOverlayView(
+            state: state,
+            direction: direction,
+            isMoving: isMoving
+        )
     }
 
     func move(to origin: NSPoint, smoothingFactor: CGFloat) {

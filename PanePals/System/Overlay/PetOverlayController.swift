@@ -38,7 +38,16 @@ private extension PetOverlayController {
             return
         }
 
-        panel.updatePresentation(state: state, direction: facingDirection)
+        let presentationDirection: PetFacingDirection = switch state {
+        case .running, .hiding: .left
+        case .idle, .cleaning, .startled: facingDirection
+        }
+
+        panel.updatePresentation(
+            state: state,
+            direction: presentationDirection,
+            isMoving: panel.isVisible && movement != .immediate
+        )
         panel.move(
             to: origin,
             smoothingFactor: panel.isVisible ? movement.smoothingFactor : 1
