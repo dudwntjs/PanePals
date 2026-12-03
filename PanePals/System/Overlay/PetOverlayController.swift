@@ -2,99 +2,213 @@ import AppKit
 
 @MainActor
 final class PetOverlayController: PetOverlayControlling {
-    private let panelSize = NSSize(width: 96, height: 80)
-    private let edgeInset: CGFloat = 12
+    private let panelSize = NSSize(width: 112, height: 112)
+    private let edgeOverlap: CGFloat = 28
+    private let crawlingSpeed: CGFloat = 82
     private lazy var panel = PetPanel(contentSize: panelSize)
     private var lastWindowIdentity: WindowIdentity?
-    private var lastWindowMidX: CGFloat?
-    private var facingDirection: PetFacingDirection = .left
+    private var lastPresentedState: PetState?
+    private var crawlingFrame: CGRect?
+    private var crawlDestination: CrawlWaypoint = .bottomRight
+    private var crawlRotationDegrees: Double = 0
 
-    func update(for state: ActiveWindowState, isEnabled: Bool) {
-        guard isEnabled else {
-            hide()
-            return
-        }
-
-        switch state {
-        case let .active(window):
-            show(attachedTo: window)
-
-        case .minimized:
-            hide()
-
-        case .idle,
-             .permissionRequired,
-             .noActiveApplication,
-             .noFocusedWindow,
-             .closed:
-            resetMovementTracking()
-            hide()
-        }
+    func show(
+        attachedTo window: WindowSnapshot,
+        state: PetState,
+        movement: PetMovementStyle
+    ) {
+        present(window: window, state: state, movement: movement)
     }
 
     func hide() {
         panel.stopMoving()
         panel.orderOut(nil)
+        lastPresentedState = nil
+        crawlingFrame = nil
     }
 }
 
 // MARK: - Positioning
 
 private extension PetOverlayController {
-    func show(attachedTo window: WindowSnapshot) {
+    func present(
+        window: WindowSnapshot,
+        state: PetState,
+        movement: PetMovementStyle
+    ) {
         let identity = WindowIdentity(window: window)
-        let shouldAnimate = panel.isVisible && identity == lastWindowIdentity
+        let isSameWindow = identity == lastWindowIdentity
+        let shouldBeginCrawling = state == .crawling
+            && (lastPresentedState != .crawling || !isSameWindow)
 
-        updateFacingDirection(for: window)
+        lastWindowIdentity = identity
 
-        guard let origin = overlayOrigin(for: window.frame) else {
+        if state == .crawling {
+            crawlingFrame = window.frame
+
+            if shouldBeginCrawling {
+                if lastPresentedState == .startled,
+                   isSameWindow {
+                    continueCrawling()
+                } else {
+                    beginCrawling(along: window.frame)
+                }
+            } else {
+                continueCrawling()
+            }
+
+            lastPresentedState = state
+            return
+        }
+
+        if state == .startled, !isSameWindow {
+            crawlingFrame = window.frame
+            crawlDestination = .bottomRight
+            crawlRotationDegrees = 0
+        }
+
+        let origin = state == .startled && !isSameWindow
+            ? crawlingOrigin(for: window.frame, waypoint: .bottomLeft)
+            : overlayOrigin(for: window.frame, state: state)
+
+        guard let origin else {
             hide()
             return
         }
 
-        panel.move(to: origin, animated: shouldAnimate)
+        panel.updatePresentation(
+            state: state,
+            direction: .left,
+            isMoving: panel.isVisible && movement != .immediate,
+            rotationDegrees: state == .startled ? crawlRotationDegrees : 0
+        )
+        panel.move(
+            to: origin,
+            smoothingFactor: panel.isVisible ? movement.smoothingFactor : 1
+        )
         panel.orderFrontRegardless()
+        lastPresentedState = state
     }
 
-    func updateFacingDirection(for window: WindowSnapshot) {
-        let identity = WindowIdentity(window: window)
+    func overlayOrigin(for targetFrame: CGRect, state: PetState) -> NSPoint? {
+        switch state {
+        case .crawling:
+            return crawlingOrigin(for: targetFrame, waypoint: .bottomLeft)
 
-        guard identity == lastWindowIdentity, let lastWindowMidX else {
-            facingDirection = .left
-            panel.updateFacingDirection(facingDirection)
-            lastWindowIdentity = identity
-            self.lastWindowMidX = window.frame.midX
+        case .startled:
+            return panel.frame.origin
+
+        case .idle:
+            return crawlingOrigin(for: targetFrame, waypoint: .bottomLeft)
+        }
+    }
+
+    func beginCrawling(along targetFrame: CGRect) {
+        guard let startOrigin = crawlingOrigin(
+            for: targetFrame,
+            waypoint: .bottomLeft
+        ) else {
+            hide()
             return
         }
 
-        let horizontalMovement = window.frame.midX - lastWindowMidX
+        crawlingFrame = targetFrame
+        crawlDestination = .bottomRight
+        crawlRotationDegrees = 0
+        panel.updatePresentation(
+            state: .crawling,
+            direction: .left,
+            isMoving: true,
+            rotationDegrees: crawlRotationDegrees
+        )
+        panel.move(to: startOrigin, smoothingFactor: 1)
+        panel.orderFrontRegardless()
 
-        if abs(horizontalMovement) >= 2 {
-            facingDirection = horizontalMovement < 0 ? .left : .right
-            panel.updateFacingDirection(facingDirection)
+        DispatchQueue.main.async { [weak self] in
+            self?.continueCrawling()
         }
-
-        self.lastWindowMidX = window.frame.midX
     }
 
-    func resetMovementTracking() {
-        lastWindowIdentity = nil
-        lastWindowMidX = nil
-        facingDirection = .left
+    func continueCrawling() {
+        guard lastPresentedState == .crawling || lastPresentedState == .startled,
+              let crawlingFrame,
+              let destination = crawlingOrigin(
+                  for: crawlingFrame,
+                  waypoint: crawlDestination
+              ) else { return }
+
+        let destinationWaypoint = crawlDestination
+        crawlRotationDegrees = destinationWaypoint.rotationDegrees
+
+        panel.updatePresentation(
+            state: .crawling,
+            direction: .left,
+            isMoving: true,
+            rotationDegrees: crawlRotationDegrees
+        )
+        panel.move(
+            to: destination,
+            pointsPerSecond: crawlingSpeed
+        ) { [weak self] in
+            guard let self, lastPresentedState == .crawling else { return }
+
+            crawlDestination = destinationWaypoint.next
+            continueCrawling()
+        }
     }
 
-    func overlayOrigin(for targetFrame: CGRect) -> NSPoint? {
+    func crawlingOrigin(
+        for targetFrame: CGRect,
+        waypoint: CrawlWaypoint
+    ) -> NSPoint? {
         guard let primaryScreen = NSScreen.screens.first else { return nil }
 
-        let overlayTopLeft = CGPoint(
-            x: targetFrame.maxX - panelSize.width - edgeInset,
-            y: targetFrame.maxY - panelSize.height - edgeInset
-        )
+        let leftX = targetFrame.minX - edgeOverlap
+        let rightX = targetFrame.maxX - panelSize.width + edgeOverlap
+        let bottomY = primaryScreen.frame.maxY - targetFrame.maxY - edgeOverlap
+        let topY = primaryScreen.frame.maxY
+            - targetFrame.minY
+            - panelSize.height
+            + edgeOverlap
 
-        return NSPoint(
-            x: overlayTopLeft.x,
-            y: primaryScreen.frame.maxY - overlayTopLeft.y - panelSize.height
-        )
+        switch waypoint {
+        case .bottomLeft:
+            return NSPoint(x: leftX, y: bottomY)
+
+        case .bottomRight:
+            return NSPoint(x: rightX, y: bottomY)
+
+        case .topRight:
+            return NSPoint(x: rightX, y: topY)
+
+        case .topLeft:
+            return NSPoint(x: leftX, y: topY)
+        }
+    }
+}
+
+private enum CrawlWaypoint {
+    case bottomLeft
+    case bottomRight
+    case topRight
+    case topLeft
+
+    var next: CrawlWaypoint {
+        switch self {
+        case .bottomLeft: .bottomRight
+        case .bottomRight: .topRight
+        case .topRight: .topLeft
+        case .topLeft: .bottomLeft
+        }
+    }
+
+    var rotationDegrees: Double {
+        switch self {
+        case .bottomRight: 0
+        case .topRight: -90
+        case .topLeft: 180
+        case .bottomLeft: 90
+        }
     }
 }
 

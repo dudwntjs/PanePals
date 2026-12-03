@@ -2,6 +2,10 @@ import Foundation
 
 @MainActor
 protocol PetOverlayControlling: AnyObject {
-    func update(for state: ActiveWindowState, isEnabled: Bool)
+    func show(
+        attachedTo window: WindowSnapshot,
+        state: PetState,
+        movement: PetMovementStyle
+    )
     func hide()
 }
