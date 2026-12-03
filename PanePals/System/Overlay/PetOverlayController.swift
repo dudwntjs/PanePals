@@ -2,8 +2,9 @@ import AppKit
 
 @MainActor
 final class PetOverlayController: PetOverlayControlling {
-    private let panelSize = NSSize(width: 132, height: 132)
-    private let edgeOverlap: CGFloat = 22
+    private let panelSize = NSSize(width: 112, height: 112)
+    private let edgeOverlap: CGFloat = 19
+    private let crawlingSpeed: CGFloat = 44
     private lazy var panel = PetPanel(contentSize: panelSize)
     private var lastWindowIdentity: WindowIdentity?
     private var lastPresentedState: PetState?
@@ -147,7 +148,7 @@ private extension PetOverlayController {
         )
         panel.move(
             to: destination,
-            smoothingFactor: PetMovementStyle.crawling.smoothingFactor
+            pointsPerSecond: crawlingSpeed
         ) { [weak self] in
             guard let self, lastPresentedState == .crawling else { return }
 

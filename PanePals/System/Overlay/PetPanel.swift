@@ -8,6 +8,7 @@ final class PetPanel: NSPanel {
     private var movementTimer: Timer?
     private var movementCompletion: (() -> Void)?
     private var smoothingFactor: CGFloat = 0.35
+    private var movementSpeed: CGFloat?
     private var targetOrigin: NSPoint?
 
     init(contentSize: NSSize) {
@@ -60,6 +61,18 @@ final class PetPanel: NSPanel {
         }
 
         self.smoothingFactor = smoothingFactor
+        movementSpeed = nil
+        targetOrigin = origin
+        movementCompletion = completion
+        startMovementTimerIfNeeded()
+    }
+
+    func move(
+        to origin: NSPoint,
+        pointsPerSecond: CGFloat,
+        completion: (() -> Void)? = nil
+    ) {
+        movementSpeed = pointsPerSecond
         targetOrigin = origin
         movementCompletion = completion
         startMovementTimerIfNeeded()
@@ -68,6 +81,7 @@ final class PetPanel: NSPanel {
     func stopMoving() {
         movementTimer?.invalidate()
         movementTimer = nil
+        movementSpeed = nil
         targetOrigin = nil
         movementCompletion = nil
     }
@@ -127,11 +141,22 @@ final class PetPanel: NSPanel {
             return
         }
 
-        setFrameOrigin(
-            NSPoint(
-                x: currentOrigin.x + deltaX * smoothingFactor,
-                y: currentOrigin.y + deltaY * smoothingFactor
+        if let movementSpeed {
+            let distance = hypot(deltaX, deltaY)
+            let step = min(movementSpeed / 60, distance)
+            setFrameOrigin(
+                NSPoint(
+                    x: currentOrigin.x + deltaX / distance * step,
+                    y: currentOrigin.y + deltaY / distance * step
+                )
             )
-        )
+        } else {
+            setFrameOrigin(
+                NSPoint(
+                    x: currentOrigin.x + deltaX * smoothingFactor,
+                    y: currentOrigin.y + deltaY * smoothingFactor
+                )
+            )
+        }
     }
 }
