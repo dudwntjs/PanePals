@@ -10,7 +10,6 @@ final class PetOverlayController: PetOverlayControlling {
     private var lastWindowMidX: CGFloat?
     private var lastPresentedState: PetState?
     private var facingDirection: PetFacingDirection = .left
-    private var escapeEdge: HorizontalEdge = .right
 
     func show(
         attachedTo window: WindowSnapshot,
@@ -41,10 +40,6 @@ private extension PetOverlayController {
 
         updateFacingDirection(for: window)
 
-        if state == .startled {
-            escapeEdge = closestEdge(of: window.frame)
-        }
-
         if shouldBeginCrawling {
             beginCrawling(along: window.frame)
             lastPresentedState = state
@@ -57,9 +52,6 @@ private extension PetOverlayController {
         }
 
         let presentationDirection: PetFacingDirection = switch state {
-        case .running, .hiding:
-            escapeEdge == .right ? .left : .right
-
         case .idle, .crawling, .startled: facingDirection
         }
 
@@ -113,16 +105,6 @@ private extension PetOverlayController {
         case .startled:
             return panel.frame.origin
 
-        case .running:
-            xPosition = escapeEdge == .left
-                ? targetFrame.minX - panelSize.width / 2
-                : targetFrame.maxX - panelSize.width / 2
-
-        case .hiding:
-            xPosition = escapeEdge == .left
-                ? targetFrame.minX
-                : targetFrame.maxX - panelSize.width
-
         case .idle:
             xPosition = targetFrame.maxX - panelSize.width - horizontalEdgeInset
         }
@@ -162,15 +144,6 @@ private extension PetOverlayController {
             )
         }
     }
-
-    func closestEdge(of targetFrame: CGRect) -> HorizontalEdge {
-        panel.frame.midX <= targetFrame.midX ? .left : .right
-    }
-}
-
-private enum HorizontalEdge {
-    case left
-    case right
 }
 
 private struct WindowIdentity: Equatable {

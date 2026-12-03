@@ -6,7 +6,6 @@ struct PetOverlayView: View {
     let isMoving: Bool
 
     @State private var isAnimating = false
-    @State private var isVisible = false
 
     var body: some View {
         sprite
@@ -15,7 +14,6 @@ struct PetOverlayView: View {
             .scaleEffect(x: direction.horizontalScale, y: 1)
             .scaleEffect(animationScale)
             .offset(y: animationOffset)
-            .opacity(state == .hiding ? (isVisible ? 1 : 0) : 1)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityHidden(true)
             .onAppear {
@@ -37,16 +35,6 @@ private extension PetOverlayView {
                 ],
                 frameInterval: 0.16
             )
-        } else if state == .running {
-            SpriteFrameAnimationView(
-                frameNames: [
-                    "GeckoRunning",
-                    "GeckoRunning2",
-                    "GeckoRunning3",
-                    "GeckoRunning4"
-                ],
-                frameInterval: 0.09
-            )
         } else {
             Image(assetName)
                 .resizable()
@@ -64,12 +52,6 @@ private extension PetOverlayView {
 
         case .startled:
             return "GeckoStartled"
-
-        case .running:
-            return "GeckoRunning"
-
-        case .hiding:
-            return "GeckoHiding"
         }
     }
 
@@ -79,9 +61,7 @@ private extension PetOverlayView {
             return isAnimating ? 0.96 : 1.05
 
         case .idle,
-             .crawling,
-             .running,
-             .hiding:
+             .crawling:
             return 1
         }
     }
@@ -93,9 +73,7 @@ private extension PetOverlayView {
             return isAnimating ? -2 : 2
 
         case .idle,
-             .startled,
-             .running,
-             .hiding:
+             .startled:
             return 0
         }
     }
@@ -117,17 +95,7 @@ private extension PetOverlayView {
                 isAnimating = true
             }
 
-        case .hiding:
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(450))
-
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
-                    isVisible = true
-                }
-            }
-
-        case .idle,
-             .running:
+        case .idle:
             break
         }
     }

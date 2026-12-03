@@ -33,12 +33,8 @@ final class PetBehaviorControllerTests: XCTestCase {
 
         time = 3.71
         controller.processTime()
-        XCTAssertEqual(overlay.lastState, .running)
-        XCTAssertEqual(overlay.lastMovement, .fast)
-
-        time = 4.61
-        controller.processTime()
-        XCTAssertEqual(overlay.lastState, .hiding)
+        XCTAssertEqual(overlay.lastState, .crawling)
+        XCTAssertEqual(overlay.lastMovement, .crawling)
 
         controller.reset()
     }

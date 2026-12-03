@@ -2,13 +2,9 @@ import Foundation
 
 struct PetStateDurations: Equatable {
     let startled: TimeInterval
-    let running: TimeInterval
-    let hiding: TimeInterval
 
     static let standard = PetStateDurations(
-        startled: 0.7,
-        running: 0.9,
-        hiding: 2.5
+        startled: 0.7
     )
 }
 
@@ -100,20 +96,8 @@ private extension PetStateMachine {
         switch state {
         case .startled:
             return ScheduledTransition(
-                state: .running,
+                state: .crawling,
                 time: time + durations.startled
-            )
-
-        case .running:
-            return ScheduledTransition(
-                state: .hiding,
-                time: time + durations.running
-            )
-
-        case .hiding:
-            return ScheduledTransition(
-                state: .idle,
-                time: time + durations.hiding
             )
 
         case .idle,

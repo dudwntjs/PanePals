@@ -174,10 +174,6 @@ private extension PetBehaviorController {
         case .startled:
             return .immediate
 
-        case .running,
-             .hiding:
-            return .fast
-
         case .idle:
             return .gentle
         }
