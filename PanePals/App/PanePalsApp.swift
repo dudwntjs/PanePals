@@ -12,7 +12,7 @@ struct PanePalsApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 720, height: 480)
 
-        MenuBarExtra("PanePals", systemImage: "pawprint.fill") {
+        MenuBarExtra("PanePals", systemImage: "lizard.fill") {
             MenuBarView(appState: appState)
         }
 
