@@ -1,14 +1,26 @@
 import SwiftUI
 
 struct ActiveWindowInfoView: View {
-    let state: ActiveWindowState
+    @Bindable var appState: AppState
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("현재 활성 창")
                 .font(.headline)
 
-            content
+            windowContent
+
+            Divider()
+
+            Toggle("도마뱀 보이기", isOn: $appState.isPetEnabled)
+
+            Picker("이동 속도", selection: $appState.petSpeed) {
+                ForEach(PetSpeed.allCases) { speed in
+                    Text(speed.title)
+                        .tag(speed)
+                }
+            }
+            .pickerStyle(.segmented)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -20,8 +32,8 @@ struct ActiveWindowInfoView: View {
 
 private extension ActiveWindowInfoView {
     @ViewBuilder
-    var content: some View {
-        switch state {
+    var windowContent: some View {
+        switch appState.activeWindowState {
         case .idle:
             StatusRow(title: "확인 중", color: .secondary)
 

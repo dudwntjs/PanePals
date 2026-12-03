@@ -51,7 +51,7 @@ private extension ContentView {
                 Text("A tiny friend for your windows")
                     .foregroundStyle(.secondary)
 
-                ActiveWindowInfoView(state: appState.activeWindowState)
+                ActiveWindowInfoView(appState: appState)
                     .frame(width: 360)
                     .padding(.top, 12)
             }

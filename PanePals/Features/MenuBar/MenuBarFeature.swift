@@ -3,6 +3,7 @@ import SwiftUI
 
 struct MenuBarView: View {
     @Bindable var appState: AppState
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Toggle("도마뱀 보이기", isOn: $appState.isPetEnabled)
@@ -16,8 +17,9 @@ struct MenuBarView: View {
 
         Divider()
 
-        SettingsLink {
-            Text("설정 열기…")
+        Button("설정 열기…") {
+            openWindow(id: "main")
+            NSApplication.shared.activate(ignoringOtherApps: true)
         }
 
         Divider()
