@@ -3,8 +3,8 @@ import AppKit
 @MainActor
 final class PetOverlayController: PetOverlayControlling {
     private let panelSize = NSSize(width: 112, height: 112)
-    private let edgeOverlap: CGFloat = 19
-    private let crawlingSpeed: CGFloat = 44
+    private let edgeOverlap: CGFloat = 28
+    private let crawlingSpeed: CGFloat = 82
     private lazy var panel = PetPanel(contentSize: panelSize)
     private var lastWindowIdentity: WindowIdentity?
     private var lastPresentedState: PetState?
