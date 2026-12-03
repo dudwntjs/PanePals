@@ -8,4 +8,5 @@ protocol PetOverlayControlling: AnyObject {
         movement: PetMovementStyle
     )
     func hide()
+    func setSpeedMultiplier(_ multiplier: CGFloat)
 }

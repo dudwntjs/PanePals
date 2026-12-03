@@ -1,3 +1,4 @@
+import CoreGraphics
 import Observation
 
 @MainActor
@@ -9,6 +10,11 @@ final class AppState {
                 for: activeWindowState,
                 isEnabled: isPetEnabled
             )
+        }
+    }
+    var petSpeed: PetSpeed = .normal {
+        didSet {
+            petBehaviorController.updateSpeed(petSpeed)
         }
     }
     var permissionState: PermissionState = .unknown
@@ -58,6 +64,30 @@ final class AppState {
 
             activeWindowState = state
             petBehaviorController.update(for: state, isEnabled: isPetEnabled)
+        }
+    }
+}
+
+enum PetSpeed: String, CaseIterable, Identifiable {
+    case slow
+    case normal
+    case fast
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .slow: "느리게"
+        case .normal: "보통"
+        case .fast: "빠르게"
+        }
+    }
+
+    var multiplier: CGFloat {
+        switch self {
+        case .slow: 0.65
+        case .normal: 1
+        case .fast: 1.55
         }
     }
 }

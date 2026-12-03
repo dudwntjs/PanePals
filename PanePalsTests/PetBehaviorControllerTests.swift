@@ -61,6 +61,18 @@ final class PetBehaviorControllerTests: XCTestCase {
         controller.reset()
     }
 
+    func testUpdatingSpeedForwardsMultiplierToOverlay() {
+        let overlay = PetOverlaySpy()
+        let controller = PetBehaviorController(
+            overlayController: overlay,
+            currentTime: { 0 }
+        )
+
+        controller.updateSpeed(.fast)
+
+        XCTAssertEqual(overlay.lastSpeedMultiplier, PetSpeed.fast.multiplier)
+    }
+
     private func makeWindow(id: CGWindowID, x: CGFloat) -> WindowSnapshot {
         WindowSnapshot(
             application: ApplicationSnapshot(
@@ -82,6 +94,7 @@ private final class PetOverlaySpy: PetOverlayControlling {
     private(set) var lastState: PetState?
     private(set) var lastMovement: PetMovementStyle?
     private(set) var states: [PetState] = []
+    private(set) var lastSpeedMultiplier: CGFloat?
 
     func show(
         attachedTo window: WindowSnapshot,
@@ -95,4 +108,8 @@ private final class PetOverlaySpy: PetOverlayControlling {
     }
 
     func hide() {}
+
+    func setSpeedMultiplier(_ multiplier: CGFloat) {
+        lastSpeedMultiplier = multiplier
+    }
 }

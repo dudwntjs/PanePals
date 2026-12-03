@@ -52,6 +52,10 @@ final class PetBehaviorController {
         overlayController.hide()
     }
 
+    func updateSpeed(_ speed: PetSpeed) {
+        overlayController.setSpeedMultiplier(speed.multiplier)
+    }
+
     func processTime() {
         let previousState = stateMachine.state
         stateMachine.advance(to: currentTime())
