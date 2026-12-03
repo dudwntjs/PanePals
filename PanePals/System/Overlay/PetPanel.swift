@@ -15,7 +15,8 @@ final class PetPanel: NSPanel {
             rootView: PetOverlayView(
                 state: .idle,
                 direction: .left,
-                isMoving: false
+                isMoving: false,
+                rotationDegrees: 0
             )
         )
 
@@ -35,12 +36,14 @@ final class PetPanel: NSPanel {
     func updatePresentation(
         state: PetState,
         direction: PetFacingDirection,
-        isMoving: Bool
+        isMoving: Bool,
+        rotationDegrees: Double
     ) {
         hostingView.rootView = PetOverlayView(
             state: state,
             direction: direction,
-            isMoving: isMoving
+            isMoving: isMoving,
+            rotationDegrees: rotationDegrees
         )
     }
 

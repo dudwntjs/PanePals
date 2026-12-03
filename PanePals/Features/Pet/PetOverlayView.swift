@@ -4,6 +4,7 @@ struct PetOverlayView: View {
     let state: PetState
     let direction: PetFacingDirection
     let isMoving: Bool
+    let rotationDegrees: Double
 
     @State private var isAnimating = false
 
@@ -12,6 +13,7 @@ struct PetOverlayView: View {
             .scaledToFit()
             .padding(2)
             .scaleEffect(x: direction.horizontalScale, y: 1)
+            .rotationEffect(.degrees(rotationDegrees))
             .scaleEffect(animationScale)
             .offset(y: animationOffset)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
