@@ -52,13 +52,25 @@ private extension PetOverlayController {
                 } else {
                     beginCrawling(along: window.frame)
                 }
+            } else {
+                continueCrawling()
             }
 
             lastPresentedState = state
             return
         }
 
-        guard let origin = overlayOrigin(for: window.frame, state: state) else {
+        if state == .startled, !isSameWindow {
+            crawlingFrame = window.frame
+            crawlDestination = .bottomRight
+            crawlRotationDegrees = 0
+        }
+
+        let origin = state == .startled && !isSameWindow
+            ? crawlingOrigin(for: window.frame, waypoint: .bottomLeft)
+            : overlayOrigin(for: window.frame, state: state)
+
+        guard let origin else {
             hide()
             return
         }

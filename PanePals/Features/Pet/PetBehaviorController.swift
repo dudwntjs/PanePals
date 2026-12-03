@@ -3,26 +3,21 @@ import Foundation
 
 @MainActor
 final class PetBehaviorController {
-    private let inactivityDelay: TimeInterval
     private let currentTime: () -> TimeInterval
     private let overlayController: PetOverlayControlling
 
     private var stateMachine: PetStateMachine
     private var activeWindow: WindowSnapshot?
-    private var candidateWindow: WindowSnapshot?
-    private var candidateSince: TimeInterval?
     private var targetWindow: WindowSnapshot?
     private var updateTimer: Timer?
 
     init(
         overlayController: PetOverlayControlling,
-        inactivityDelay: TimeInterval = 3,
         currentTime: @escaping () -> TimeInterval = {
             ProcessInfo.processInfo.systemUptime
         }
     ) {
         self.overlayController = overlayController
-        self.inactivityDelay = inactivityDelay
         self.currentTime = currentTime
         stateMachine = PetStateMachine(currentTime: currentTime())
     }
@@ -52,76 +47,43 @@ final class PetBehaviorController {
     func reset() {
         stateMachine.handle(.reset, at: currentTime())
         activeWindow = nil
-        candidateWindow = nil
-        candidateSince = nil
         targetWindow = nil
         stopTimer()
         overlayController.hide()
     }
 
     func processTime() {
-        let now = currentTime()
-
-        startCrawlingIfNeeded(at: now)
-
         let previousState = stateMachine.state
-        stateMachine.advance(to: now)
+        stateMachine.advance(to: currentTime())
 
-        if stateMachine.state != previousState {
-            renderCurrentState()
-        }
+        guard stateMachine.state != previousState else { return }
 
-        if stateMachine.state == .idle, candidateWindow == nil {
-            targetWindow = nil
+        renderCurrentState()
+
+        if stateMachine.state == .crawling {
             stopTimer()
-
-            if let activeWindow {
-                overlayController.show(
-                    attachedTo: activeWindow,
-                    state: .idle,
-                    movement: .gentle
-                )
-            } else {
-                overlayController.hide()
-            }
         }
     }
 }
 
 private extension PetBehaviorController {
     func handleActiveWindow(_ window: WindowSnapshot) {
-        let now = currentTime()
-
-        if let targetWindow,
-           targetWindow.identity == window.identity,
-           activeWindow?.identity != window.identity,
-           stateMachine.state == .crawling {
-            activeWindow = window
-            candidateWindow = nil
-            candidateSince = nil
-            stateMachine.handle(.startled, at: now)
-            renderCurrentState()
-            startTimerIfNeeded()
-            return
-        }
-
         let previousWindow = activeWindow
-        activeWindow = window
+        let didChangeWindow = previousWindow?.identity != window.identity
 
-        if stateMachine.state == .idle,
-           let previousWindow,
-           previousWindow.identity != window.identity {
-            candidateWindow = previousWindow
-            candidateSince = now
-            startTimerIfNeeded()
-        }
+        activeWindow = window
+        targetWindow = window
 
         if stateMachine.state == .idle {
-            overlayController.show(
-                attachedTo: window,
-                state: .idle,
-                movement: .fast
-            )
+            stateMachine.handle(.startCrawling, at: currentTime())
+        } else if didChangeWindow {
+            stateMachine.handle(.startled, at: currentTime())
+        }
+
+        renderCurrentState()
+
+        if stateMachine.state == .startled {
+            startTimerIfNeeded()
         }
     }
 
@@ -141,20 +103,6 @@ private extension PetBehaviorController {
     func stopTimer() {
         updateTimer?.invalidate()
         updateTimer = nil
-    }
-
-    func startCrawlingIfNeeded(at time: TimeInterval) {
-        guard stateMachine.state == .idle,
-              let candidateWindow,
-              let candidateSince,
-              time - candidateSince >= inactivityDelay,
-              candidateWindow.identity != activeWindow?.identity else { return }
-
-        targetWindow = candidateWindow
-        self.candidateWindow = nil
-        self.candidateSince = nil
-        stateMachine.handle(.startCrawling, at: time)
-        renderCurrentState()
     }
 
     func renderCurrentState() {

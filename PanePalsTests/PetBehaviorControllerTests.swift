@@ -4,12 +4,27 @@ import XCTest
 
 @MainActor
 final class PetBehaviorControllerTests: XCTestCase {
-    func testInactiveWindowStartsCrawlingAndStartlesWhenSelectedAgain() {
+    func testFirstActiveWindowStartsCrawlingImmediately() {
+        let overlay = PetOverlaySpy()
+        let controller = PetBehaviorController(
+            overlayController: overlay,
+            currentTime: { 0 }
+        )
+        let window = makeWindow(id: 1, x: 0)
+
+        controller.update(for: .active(window), isEnabled: true)
+
+        XCTAssertEqual(overlay.lastWindow?.windowID, window.windowID)
+        XCTAssertEqual(overlay.lastState, .crawling)
+        XCTAssertEqual(overlay.lastMovement, .crawling)
+        controller.reset()
+    }
+
+    func testChangingActiveWindowStartlesThenCrawlsOnNewWindow() {
         var time: TimeInterval = 0
         let overlay = PetOverlaySpy()
         let controller = PetBehaviorController(
             overlayController: overlay,
-            inactivityDelay: 3,
             currentTime: { time }
         )
         let firstWindow = makeWindow(id: 1, x: 0)
@@ -18,46 +33,31 @@ final class PetBehaviorControllerTests: XCTestCase {
         controller.update(for: .active(firstWindow), isEnabled: true)
         controller.update(for: .active(secondWindow), isEnabled: true)
 
-        time = 2.9
-        controller.processTime()
-        XCTAssertEqual(overlay.lastState, .idle)
-
-        time = 3
-        controller.processTime()
-        XCTAssertEqual(overlay.lastWindow?.windowID, firstWindow.windowID)
-        XCTAssertEqual(overlay.lastState, .crawling)
-        XCTAssertEqual(overlay.lastMovement, .crawling)
-
-        controller.update(for: .active(firstWindow), isEnabled: true)
+        XCTAssertEqual(overlay.lastWindow?.windowID, secondWindow.windowID)
         XCTAssertEqual(overlay.lastState, .startled)
 
-        time = 3.71
+        time = 0.71
         controller.processTime()
+
+        XCTAssertEqual(overlay.lastWindow?.windowID, secondWindow.windowID)
         XCTAssertEqual(overlay.lastState, .crawling)
         XCTAssertEqual(overlay.lastMovement, .crawling)
-
-        controller.update(for: .active(firstWindow), isEnabled: true)
-        XCTAssertEqual(overlay.lastState, .crawling)
-
         controller.reset()
     }
 
-    func testRepeatedUpdatesForSameWindowDoNotCreateCrawlingCandidate() {
-        var time: TimeInterval = 0
+    func testRepeatedUpdatesForSameWindowKeepCrawling() {
         let overlay = PetOverlaySpy()
         let controller = PetBehaviorController(
             overlayController: overlay,
-            inactivityDelay: 3,
-            currentTime: { time }
+            currentTime: { 0 }
         )
         let window = makeWindow(id: 1, x: 0)
 
         controller.update(for: .active(window), isEnabled: true)
         controller.update(for: .active(window), isEnabled: true)
-        time = 10
-        controller.processTime()
 
-        XCTAssertFalse(overlay.states.contains(.crawling))
+        XCTAssertEqual(overlay.lastState, .crawling)
+        XCTAssertFalse(overlay.states.contains(.startled))
         controller.reset()
     }
 
