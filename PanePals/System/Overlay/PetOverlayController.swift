@@ -10,6 +10,8 @@ final class PetOverlayController: PetOverlayControlling {
     private var lastWindowMidX: CGFloat?
     private var lastPresentedState: PetState?
     private var facingDirection: PetFacingDirection = .left
+    private var crawlingFrame: CGRect?
+    private var crawlDestination: HorizontalEdge = .right
 
     func show(
         attachedTo window: WindowSnapshot,
@@ -23,6 +25,7 @@ final class PetOverlayController: PetOverlayControlling {
         panel.stopMoving()
         panel.orderOut(nil)
         lastPresentedState = nil
+        crawlingFrame = nil
     }
 }
 
@@ -40,8 +43,18 @@ private extension PetOverlayController {
 
         updateFacingDirection(for: window)
 
-        if shouldBeginCrawling {
-            beginCrawling(along: window.frame)
+        if state == .crawling {
+            crawlingFrame = window.frame
+
+            if shouldBeginCrawling {
+                if lastPresentedState == .startled,
+                   identity == lastWindowIdentity {
+                    continueCrawling()
+                } else {
+                    beginCrawling(along: window.frame)
+                }
+            }
+
             lastPresentedState = state
             return
         }
@@ -121,28 +134,84 @@ private extension PetOverlayController {
     }
 
     func beginCrawling(along targetFrame: CGRect) {
-        guard let startOrigin = overlayOrigin(for: targetFrame, state: .idle),
-              let endOrigin = overlayOrigin(for: targetFrame, state: .crawling) else {
+        guard let startOrigin = crawlingOrigin(
+            for: targetFrame,
+            edge: .left
+        ) else {
             hide()
             return
         }
 
+        crawlingFrame = targetFrame
+        crawlDestination = .right
         panel.updatePresentation(
             state: .crawling,
-            direction: .right,
+            direction: .left,
             isMoving: true
         )
         panel.move(to: startOrigin, smoothingFactor: 1)
         panel.orderFrontRegardless()
 
-        let panel = panel
-
-        DispatchQueue.main.async { [weak panel] in
-            panel?.move(
-                to: endOrigin,
-                smoothingFactor: PetMovementStyle.crawling.smoothingFactor
-            )
+        DispatchQueue.main.async { [weak self] in
+            self?.continueCrawling()
         }
+    }
+
+    func continueCrawling() {
+        guard lastPresentedState == .crawling || lastPresentedState == .startled,
+              let crawlingFrame,
+              let destination = crawlingOrigin(
+                  for: crawlingFrame,
+                  edge: crawlDestination
+              ) else { return }
+
+        let destinationEdge = crawlDestination
+        let direction: PetFacingDirection = destinationEdge == .right
+            ? .left
+            : .right
+
+        panel.updatePresentation(
+            state: .crawling,
+            direction: direction,
+            isMoving: true
+        )
+        panel.move(
+            to: destination,
+            smoothingFactor: PetMovementStyle.crawling.smoothingFactor
+        ) { [weak self] in
+            guard let self, lastPresentedState == .crawling else { return }
+
+            crawlDestination = destinationEdge.opposite
+            continueCrawling()
+        }
+    }
+
+    func crawlingOrigin(
+        for targetFrame: CGRect,
+        edge: HorizontalEdge
+    ) -> NSPoint? {
+        guard let primaryScreen = NSScreen.screens.first else { return nil }
+
+        let xPosition = edge == .left
+            ? targetFrame.minX + horizontalEdgeInset
+            : targetFrame.maxX - panelSize.width - horizontalEdgeInset
+        let overlayTopLeftY = targetFrame.maxY
+            - panelSize.height
+            + baselineOverlap
+
+        return NSPoint(
+            x: xPosition,
+            y: primaryScreen.frame.maxY - overlayTopLeftY - panelSize.height
+        )
+    }
+}
+
+private enum HorizontalEdge {
+    case left
+    case right
+
+    var opposite: HorizontalEdge {
+        self == .left ? .right : .left
     }
 }
 

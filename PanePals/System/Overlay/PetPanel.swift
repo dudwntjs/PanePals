@@ -6,6 +6,7 @@ final class PetPanel: NSPanel {
     private let snapDistance: CGFloat = 0.5
     private let hostingView: NSHostingView<PetOverlayView>
     private var movementTimer: Timer?
+    private var movementCompletion: (() -> Void)?
     private var smoothingFactor: CGFloat = 0.35
     private var targetOrigin: NSPoint?
 
@@ -43,15 +44,21 @@ final class PetPanel: NSPanel {
         )
     }
 
-    func move(to origin: NSPoint, smoothingFactor: CGFloat) {
+    func move(
+        to origin: NSPoint,
+        smoothingFactor: CGFloat,
+        completion: (() -> Void)? = nil
+    ) {
         guard smoothingFactor < 1 else {
             stopMoving()
             setFrameOrigin(origin)
+            completion?()
             return
         }
 
         self.smoothingFactor = smoothingFactor
         targetOrigin = origin
+        movementCompletion = completion
         startMovementTimerIfNeeded()
     }
 
@@ -59,6 +66,7 @@ final class PetPanel: NSPanel {
         movementTimer?.invalidate()
         movementTimer = nil
         targetOrigin = nil
+        movementCompletion = nil
     }
 
     private func configurePanel(contentSize: NSSize) {
@@ -109,8 +117,10 @@ final class PetPanel: NSPanel {
         let deltaY = targetOrigin.y - currentOrigin.y
 
         guard hypot(deltaX, deltaY) > snapDistance else {
+            let completion = movementCompletion
             setFrameOrigin(targetOrigin)
             stopMoving()
+            completion?()
             return
         }
 

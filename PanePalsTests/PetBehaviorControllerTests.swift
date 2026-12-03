@@ -36,6 +36,9 @@ final class PetBehaviorControllerTests: XCTestCase {
         XCTAssertEqual(overlay.lastState, .crawling)
         XCTAssertEqual(overlay.lastMovement, .crawling)
 
+        controller.update(for: .active(firstWindow), isEnabled: true)
+        XCTAssertEqual(overlay.lastState, .crawling)
+
         controller.reset()
     }
 

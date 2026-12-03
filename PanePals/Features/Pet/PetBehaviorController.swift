@@ -94,6 +94,7 @@ private extension PetBehaviorController {
 
         if let targetWindow,
            targetWindow.identity == window.identity,
+           activeWindow?.identity != window.identity,
            stateMachine.state == .crawling {
             activeWindow = window
             candidateWindow = nil
