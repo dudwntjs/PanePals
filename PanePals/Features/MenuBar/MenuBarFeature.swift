@@ -18,8 +18,7 @@ struct MenuBarView: View {
         Divider()
 
         Button("설정 열기…") {
-            openWindow(id: "main")
-            NSApplication.shared.activate(ignoringOtherApps: true)
+            showMainWindow()
         }
 
         Divider()
@@ -28,5 +27,23 @@ struct MenuBarView: View {
             NSApplication.shared.terminate(nil)
         }
         .keyboardShortcut("q")
+    }
+
+    private func showMainWindow() {
+        let application = NSApplication.shared
+
+        if let window = application.windows.first(where: isMainWindow) {
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            openWindow(id: "main")
+        }
+
+        application.activate(ignoringOtherApps: true)
+    }
+
+    private func isMainWindow(_ window: NSWindow) -> Bool {
+        window.title == "PanePals"
+            && window.styleMask.contains(.titled)
+            && !(window is NSPanel)
     }
 }
